@@ -1,0 +1,239 @@
+<h1>Secciones</h1>
+
+@if (mensaje) {
+  <div class="alert alert-success">
+    {{ mensaje }}
+  </div>
+}
+
+@if (error) {
+  <div class="alert alert-danger">
+    {{ error }}
+  </div>
+}
+
+<!-- Formulario de secciones -->
+
+<div class="card mb-4">
+
+  <div class="card-body">
+
+    <h2 class="h5 mb-3">
+      {{ editando ? 'Editar sección' : 'Registrar sección' }}
+    </h2>
+
+    <form #form="ngForm" (ngSubmit)="guardar()">
+
+      <!-- Nombre -->
+
+      <div class="mb-3">
+
+        <label for="nombre" class="form-label">
+          Nombre
+        </label>
+
+        <input
+          id="nombre"
+          type="text"
+          class="form-control"
+          name="nombre"
+          [(ngModel)]="seccion.nombre"
+          (ngModelChange)="limpiarMensajes()"
+          #nombreCtrl="ngModel"
+          placeholder="Ejemplo: DS-301"
+          required
+          [readonly]="guardando"
+        />
+
+        @if (nombreCtrl.touched && !seccion.nombre.trim()) {
+
+          <small class="text-danger d-block mt-1">
+            El nombre de la sección es obligatorio.
+          </small>
+
+        }
+
+      </div>
+
+      <!-- Descripción -->
+
+      <div class="mb-3">
+
+        <label for="descripcion" class="form-label">
+          Descripción
+        </label>
+
+        <textarea
+          id="descripcion"
+          class="form-control"
+          name="descripcion"
+          [(ngModel)]="seccion.descripcion"
+          (ngModelChange)="limpiarMensajes()"
+          placeholder="Ingrese la descripción de la sección"
+          rows="3"
+          [readonly]="guardando"
+        ></textarea>
+
+      </div>
+
+      <!-- Botones del formulario -->
+
+      <div class="d-flex gap-2 mt-2">
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="form.invalid || !seccion.nombre.trim() || guardando"
+        >
+
+          {{
+            guardando
+              ? 'Procesando...'
+              : editando
+                ? 'Actualizar'
+                : 'Guardar'
+          }}
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="nuevo()"
+          [disabled]="guardando"
+        >
+          Nuevo
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- Listado de secciones -->
+
+<div class="card p-3 table-responsive">
+
+  <table class="table table-hover align-middle">
+
+    <thead>
+
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      @for (item of secciones; track item.id) {
+
+        <tr>
+
+          <td class="text-nowrap fw-semibold">
+            {{ item.id }}
+          </td>
+
+          <td class="fw-medium">
+            {{ item.nombre }}
+          </td>
+
+          <td>
+            {{ item.descripcion || 'Sin descripción' }}
+          </td>
+
+          <td>
+
+            <span
+              class="status"
+              [class.inactive]="item.activo === false"
+            >
+
+              {{ item.activo === false ? 'Inactiva' : 'Activa' }}
+
+            </span>
+
+          </td>
+
+          <td>
+
+            <div class="table-actions">
+
+              <!-- Editar -->
+
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary"
+                (click)="editar(item)"
+                [disabled]="guardando"
+              >
+                Editar
+              </button>
+
+              <!-- Desactivar o reactivar -->
+
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-outline-danger]="item.activo !== false"
+                [class.btn-outline-success]="item.activo === false"
+                (click)="cambiarEstado(item)"
+                [disabled]="guardando"
+              >
+
+                {{
+                  item.activo === false
+                    ? 'Reactivar'
+                    : 'Desactivar'
+                }}
+
+              </button>
+
+              <!-- Eliminar -->
+
+              @if (item.activo === false) {
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger"
+                  (click)="eliminar(item)"
+                  [disabled]="guardando"
+                >
+                  Eliminar
+                </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      } @empty {
+
+        <tr>
+
+          <td
+            colspan="5"
+            class="text-center text-muted py-4"
+          >
+            No hay secciones registradas.
+          </td>
+
+        </tr>
+
+      }
+
+    </tbody>
+
+  </table>
+
+</div>

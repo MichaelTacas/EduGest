@@ -1,0 +1,375 @@
+<h1>
+  {{
+    profesor
+      ? "Mis estudiantes y notas"
+      : "Mis cursos y calificaciones"
+  }}
+</h1>
+
+<!-- Botón de impresión -->
+
+<div class="d-flex justify-content-end mb-3 no-print">
+
+  <button
+    type="button"
+    class="btn btn-outline-primary"
+    (click)="imprimir()"
+    [disabled]="ocupado"
+  >
+    Imprimir / Guardar PDF
+  </button>
+
+</div>
+
+<!-- Mensajes -->
+
+@if (error) {
+
+  <div class="alert alert-danger no-print">
+    {{ error }}
+  </div>
+
+}
+
+@if (mensaje) {
+
+  <div class="alert alert-success no-print">
+    {{ mensaje }}
+  </div>
+
+}
+
+<!-- Formulario de calificaciones -->
+
+@if (seleccionado && profesor) {
+
+  <form
+    class="card p-4 mb-4 no-print"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+
+    <h2 class="h5 mb-3">
+      Registrar calificaciones
+    </h2>
+
+    <!-- Información académica -->
+
+    <div class="bg-light rounded p-3 mb-3">
+
+      <div class="mb-2">
+
+        <small class="text-muted d-block">
+          Estudiante
+        </small>
+
+        <span class="fw-semibold">
+          {{ seleccionado.matricula.estudianteNombre }}
+        </span>
+
+      </div>
+
+      <div class="mb-2">
+
+        <small class="text-muted d-block">
+          Curso
+        </small>
+
+        <span class="fw-medium">
+          {{ seleccionado.matricula.cursoNombre }}
+        </span>
+
+      </div>
+
+      <div>
+
+        <small class="text-muted d-block">
+          Sección
+        </small>
+
+        <span class="fw-medium">
+          {{ seleccionado.matricula.seccionNombre }}
+        </span>
+
+      </div>
+
+    </div>
+
+    <!-- Indicaciones -->
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+      <small class="text-muted">
+        Calificaciones de 0 a 20.
+      </small>
+
+      <span class="badge bg-secondary">
+        {{ notas.length }} / 3 notas
+      </span>
+
+    </div>
+
+    <!-- FormArray de notas -->
+
+    <div formArrayName="notas">
+
+      @for (n of notas.controls; track n; let i = $index) {
+
+        <div class="input-group mb-3">
+
+          <label
+            class="input-group-text"
+            [for]="'nota' + i"
+          >
+            Nota {{ i + 1 }}
+          </label>
+
+          <input
+            [id]="'nota' + i"
+            type="number"
+            min="0"
+            max="20"
+            step="0.01"
+            class="form-control"
+            [formControlName]="i"
+            [readonly]="ocupado"
+            placeholder="0 - 20"
+          />
+
+          <button
+            type="button"
+            class="btn btn-outline-danger"
+            (click)="notas.removeAt(i)"
+            [disabled]="ocupado"
+          >
+            Quitar
+          </button>
+
+        </div>
+
+        @if (n.invalid && (n.dirty || n.touched)) {
+
+          <small class="text-danger d-block mb-3">
+
+            Ingrese una calificación válida entre 0 y 20.
+
+          </small>
+
+        }
+
+      }
+
+    </div>
+
+    @if (notas.length === 0) {
+
+      <p class="text-muted text-center py-2">
+
+        No hay calificaciones ingresadas.
+
+      </p>
+
+    }
+
+    <!-- Botones del formulario -->
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        [disabled]="notas.length >= 3 || ocupado"
+        (click)="agregar()"
+      >
+        Agregar nota
+      </button>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="form.invalid || ocupado"
+      >
+
+        {{
+          ocupado
+            ? "Guardando..."
+            : "Guardar notas"
+        }}
+
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="seleccionado = null"
+        [disabled]="ocupado"
+      >
+        Cancelar
+      </button>
+
+    </div>
+
+  </form>
+
+}
+
+<!-- Listado académico -->
+
+<div class="card p-3 table-responsive">
+
+  <table class="table table-hover align-middle">
+
+    <thead>
+
+      <tr>
+
+        <th>Curso</th>
+
+        <th>Sección</th>
+
+        <th>
+          {{ profesor ? "Estudiante" : "Docente" }}
+        </th>
+
+        <th>Notas</th>
+
+        <th class="text-center">
+          Promedio
+        </th>
+
+        @if (profesor) {
+
+          <th class="no-print">
+            Acciones
+          </th>
+
+        }
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      @for (r of filas; track r.matricula.id) {
+
+        <tr>
+
+          <!-- Curso -->
+
+          <td>
+
+            <span class="fw-medium">
+              {{ r.matricula.cursoNombre }}
+            </span>
+
+            @if (r.matricula.activo === false) {
+
+              <div class="mt-1">
+
+                <span class="status inactive">
+                  Anulada
+                </span>
+
+              </div>
+
+            }
+
+          </td>
+
+          <!-- Sección -->
+
+          <td class="text-nowrap">
+
+            {{ r.matricula.seccionNombre }}
+
+          </td>
+
+          <!-- Estudiante o docente -->
+
+          <td>
+
+            {{
+              profesor
+                ? r.matricula.estudianteNombre
+                : r.matricula.docenteNombre
+            }}
+
+          </td>
+
+          <!-- Calificaciones -->
+
+          <td class="text-nowrap">
+
+            @if (r.notas.length > 0) {
+
+              {{ r.notas.join(" / ") }}
+
+            } @else {
+
+              <span class="text-muted">
+                Sin notas
+              </span>
+
+            }
+
+          </td>
+
+          <!-- Promedio -->
+
+          <td
+            class="text-center"
+            [appPromedio]="r.promedio"
+          >
+
+            {{ r.promedio ?? "—" }}
+
+          </td>
+
+          <!-- Acciones del profesor -->
+
+          @if (profesor) {
+
+            <td class="no-print">
+
+              <div class="table-actions">
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  [disabled]="r.matricula.activo === false || ocupado"
+                  (click)="editar(r)"
+                >
+                  Editar notas
+                </button>
+
+              </div>
+
+            </td>
+
+          }
+
+        </tr>
+
+      } @empty {
+
+        <tr>
+
+          <td
+            [attr.colspan]="profesor ? 6 : 5"
+            class="text-center text-muted py-4"
+          >
+
+            No hay matrículas disponibles.
+
+          </td>
+
+        </tr>
+
+      }
+
+    </tbody>
+
+  </table>
+
+</div>

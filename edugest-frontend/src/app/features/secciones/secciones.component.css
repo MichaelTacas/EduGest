@@ -1,0 +1,29 @@
+h1 {
+  font-weight: 600;
+  color: #172b46;
+}
+
+.card {
+  border-radius: 8px;
+  border: 1px solid #dce3ec;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.table {
+  background-color: #ffffff;
+}
+
+.table th {
+  white-space: nowrap;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+textarea {
+  resize: vertical;
+}

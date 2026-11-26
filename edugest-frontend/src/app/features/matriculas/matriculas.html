@@ -1,0 +1,287 @@
+<h1>Matrículas</h1>
+
+@if (error) {
+
+  <div class="alert alert-danger">
+    {{ error }}
+  </div>
+
+}
+
+@if (mensaje) {
+
+  <div class="alert alert-success">
+    {{ mensaje }}
+  </div>
+
+}
+
+<!-- Formulario de matrículas -->
+
+<form
+  class="card p-4 mb-4"
+  #form="ngForm"
+  (ngSubmit)="guardar()"
+>
+
+  <h2 class="h5 mb-3">
+
+    {{
+      id === null
+        ? "Registrar matrícula"
+        : "Editar matrícula"
+    }}
+
+  </h2>
+
+  <!-- Estudiante -->
+
+  <div class="mb-3">
+
+    <label for="est" class="form-label">
+      Estudiante
+    </label>
+
+    <select
+      id="est"
+      class="form-select"
+      name="estudiante"
+      [(ngModel)]="estudianteId"
+      (ngModelChange)="limpiarMensajes()"
+      [disabled]="ocupado"
+      required
+    >
+
+      <option [ngValue]="null">
+        Seleccione un estudiante
+      </option>
+
+      @for (u of estudiantes; track u.id) {
+
+        <option [ngValue]="u.id">
+          {{ u.nombre }}
+        </option>
+
+      }
+
+    </select>
+
+  </div>
+
+  <!-- Asignación académica -->
+
+  <div class="mb-3">
+
+    <label for="asig" class="form-label">
+      Asignación académica
+    </label>
+
+    <select
+      id="asig"
+      class="form-select"
+      name="asignacion"
+      [(ngModel)]="asignacionId"
+      (ngModelChange)="limpiarMensajes()"
+      [disabled]="ocupado"
+      required
+    >
+
+      <option [ngValue]="null">
+        Seleccione una asignación
+      </option>
+
+      @for (a of opciones; track a.id) {
+
+        <option [ngValue]="a.id">
+
+          {{ a.cursoNombre }}
+          —
+          {{ a.seccionNombre }}
+          —
+          {{ a.docenteNombre }}
+
+        </option>
+
+      }
+
+    </select>
+
+    <small class="text-muted d-block mt-1">
+      Seleccione el curso, la sección y el docente correspondiente.
+    </small>
+
+  </div>
+
+  <!-- Botones del formulario -->
+
+  <div class="d-flex gap-2 mt-2">
+
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="form.invalid || ocupado"
+    >
+
+      {{
+        ocupado
+          ? "Procesando..."
+          : id !== null
+            ? "Actualizar"
+            : "Guardar"
+      }}
+
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="nuevo(); form.resetForm()"
+      [disabled]="ocupado"
+    >
+      Nuevo
+    </button>
+
+  </div>
+
+</form>
+
+<!-- Listado de matrículas -->
+
+<div class="card p-3 table-responsive">
+
+  <table class="table table-hover align-middle">
+
+    <thead>
+
+      <tr>
+
+        <th>Estudiante</th>
+        <th>Curso</th>
+        <th>Docente</th>
+        <th>Sección</th>
+        <th>Fecha</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      @for (m of filas; track m.id) {
+
+        <tr>
+
+          <td class="fw-medium">
+            {{ m.estudianteNombre }}
+          </td>
+
+          <td>
+            {{ m.cursoNombre }}
+          </td>
+
+          <td>
+            {{ m.docenteNombre }}
+          </td>
+
+          <td class="text-nowrap">
+            {{ m.seccionNombre }}
+          </td>
+
+          <td class="text-nowrap">
+            {{ m.fechaMatricula }}
+          </td>
+
+          <td>
+
+            <span
+              class="status"
+              [class.inactive]="m.activo === false"
+            >
+
+              {{
+                m.activo === false
+                  ? "Anulada"
+                  : "Vigente"
+              }}
+
+            </span>
+
+          </td>
+
+          <td>
+
+            <div class="table-actions">
+
+              <!-- Editar -->
+
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary"
+                (click)="editar(m)"
+                [disabled]="ocupado"
+              >
+                Editar
+              </button>
+
+              <!-- Desactivar o reactivar -->
+
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-outline-danger]="m.activo !== false"
+                [class.btn-outline-success]="m.activo === false"
+                (click)="cambiarEstado(m)"
+                [disabled]="ocupado"
+              >
+
+                {{
+                  m.activo === false
+                    ? "Reactivar"
+                    : "Desactivar"
+                }}
+
+              </button>
+
+              <!-- Eliminar -->
+
+              @if (m.activo === false) {
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger"
+                  (click)="eliminar(m)"
+                  [disabled]="ocupado"
+                >
+                  Eliminar
+                </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      } @empty {
+
+        <tr>
+
+          <td
+            colspan="7"
+            class="text-center text-muted py-4"
+          >
+            No hay matrículas registradas.
+          </td>
+
+        </tr>
+
+      }
+
+    </tbody>
+
+  </table>
+
+</div>

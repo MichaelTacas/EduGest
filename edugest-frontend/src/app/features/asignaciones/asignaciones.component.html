@@ -1,0 +1,306 @@
+<h1>Asignaciones académicas</h1>
+
+@if (mensaje) {
+  <div class="alert alert-success">
+    {{ mensaje }}
+  </div>
+}
+
+@if (error) {
+  <div class="alert alert-danger">
+    {{ error }}
+  </div>
+}
+
+<!-- Formulario de asignaciones -->
+
+<div class="card mb-4">
+
+  <div class="card-body">
+
+    <h2 class="h5 mb-3">
+
+      {{
+        idEdicion !== null
+          ? "Editar asignación"
+          : "Registrar asignación"
+      }}
+
+    </h2>
+
+    <form #form="ngForm" (ngSubmit)="guardar()">
+
+      <!-- Docente -->
+
+      <div class="mb-3">
+
+        <label for="docente" class="form-label">
+          Docente
+        </label>
+
+        <select
+          id="docente"
+          class="form-select"
+          name="docenteId"
+          [(ngModel)]="docenteId"
+          (ngModelChange)="limpiarMensajes()"
+          [disabled]="guardando"
+          required
+        >
+
+          <option [ngValue]="null">
+            Seleccione un docente
+          </option>
+
+          @for (docente of docentes; track docente.id) {
+
+            <option [ngValue]="docente.id">
+              {{ docente.nombre }}
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <!-- Curso -->
+
+      <div class="mb-3">
+
+        <label for="curso" class="form-label">
+          Curso
+        </label>
+
+        <select
+          id="curso"
+          class="form-select"
+          name="cursoId"
+          [(ngModel)]="cursoId"
+          (ngModelChange)="limpiarMensajes()"
+          [disabled]="guardando"
+          required
+        >
+
+          <option [ngValue]="null">
+            Seleccione un curso
+          </option>
+
+          @for (curso of cursos; track curso.id) {
+
+            <option [ngValue]="curso.id">
+              {{ curso.nombre }}
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <!-- Sección -->
+
+      <div class="mb-3">
+
+        <label for="seccion" class="form-label">
+          Sección
+        </label>
+
+        <select
+          id="seccion"
+          class="form-select"
+          name="seccionId"
+          [(ngModel)]="seccionId"
+          (ngModelChange)="limpiarMensajes()"
+          [disabled]="guardando"
+          required
+        >
+
+          <option [ngValue]="null">
+            Seleccione una sección
+          </option>
+
+          @for (seccion of secciones; track seccion.id) {
+
+            <option [ngValue]="seccion.id">
+              {{ seccion.nombre }}
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <!-- Botones del formulario -->
+
+      <div class="d-flex gap-2 mt-2">
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="form.invalid || guardando"
+        >
+
+          {{
+            guardando
+              ? "Procesando..."
+              : idEdicion !== null
+                ? "Actualizar"
+                : "Guardar"
+          }}
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="guardando"
+          (click)="nuevo(); form.resetForm()"
+        >
+          Nuevo
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- Listado de asignaciones -->
+
+<div class="card p-3 table-responsive">
+
+  <table class="table table-hover align-middle">
+
+    <thead>
+
+      <tr>
+
+        <th>ID</th>
+        <th>Docente</th>
+        <th>Curso</th>
+        <th>Sección</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      @for (item of asignaciones; track item.id) {
+
+        <tr>
+
+          <td class="text-nowrap fw-semibold">
+            {{ item.id }}
+          </td>
+
+          <td>
+            {{ item.docenteNombre }}
+          </td>
+
+          <td>
+            {{ item.cursoNombre }}
+          </td>
+
+          <td class="text-nowrap">
+            {{ item.seccionNombre }}
+          </td>
+
+          <td>
+
+            <span
+              class="status"
+              [class.inactive]="item.activo === false"
+            >
+
+              {{
+                item.activo === false
+                  ? "Inactivo"
+                  : "Activo"
+              }}
+
+            </span>
+
+          </td>
+
+          <td>
+
+            <div class="table-actions">
+
+              <!-- Editar -->
+
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary"
+                [disabled]="guardando"
+                (click)="editar(item)"
+              >
+                Editar
+              </button>
+
+              <!-- Desactivar o reactivar -->
+
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-outline-danger]="item.activo !== false"
+                [class.btn-outline-success]="item.activo === false"
+                [disabled]="guardando"
+                (click)="cambiarEstado(item)"
+              >
+
+                {{
+                  item.activo === false
+                    ? "Reactivar"
+                    : "Desactivar"
+                }}
+
+              </button>
+
+              <!-- Eliminar -->
+
+              @if (item.activo === false) {
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger"
+                  [disabled]="guardando"
+                  (click)="eliminar(item)"
+                >
+                  Eliminar
+                </button>
+
+              }
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      } @empty {
+
+        <tr>
+
+          <td
+            colspan="6"
+            class="text-center text-muted py-4"
+          >
+            No hay asignaciones registradas.
+          </td>
+
+        </tr>
+
+      }
+
+    </tbody>
+
+  </table>
+
+</div>
